@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reseller Fee Calculator: Poshmark, Depop, eBay, Mercari (2026)</title>
+<meta name="description" content="Free calculator: see what you keep after Poshmark, Depop, eBay and Mercari fees, and the price you need to hit your target profit.">
+<style>
+body{font:16px/1.5 system-ui,sans-serif;max-width:720px;margin:0 auto;padding:20px;color:#1b1b1f}
+h1{font-size:28px;line-height:1.15}h2{margin-top:32px}label{display:block;margin:10px 0 2px;font-size:14px;color:#444}
+input,select{font:inherit;width:100%;box-sizing:border-box;padding:8px}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#out{background:#f4f5f9;border-radius:8px;padding:14px;margin-top:14px}.big{font-size:26px;font-weight:700}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid #ddd;padding:8px;text-align:left}small,.note{color:#666}
+</style></head><body>
+<h1>Reseller Fee Calculator</h1>
+<p>Pick a marketplace, enter your numbers, and see what you actually keep. Nothing is stored or sent anywhere.</p>
+<label>Platform<select id="platform"></select></label>
+<div class="row">
+<div><label>Sale price ($)</label><input id="price" type="number" step="0.01" min="0" value="40"></div>
+<div><label>What it cost you ($)</label><input id="cost" type="number" step="0.01" min="0" value="8"></div>
+<div><label>Shipping you pay ($)</label><input id="ship" type="number" step="0.01" min="0" value="0"></div>
+<div><label>Target profit ($)</label><input id="target" type="number" step="0.01" min="0" value="10"></div>
+</div>
+<div id="out"></div>
+
+<h2>2026 seller fees (US)</h2>
+<table>
+<tr><th>Platform</th><th>What the seller pays</th></tr>
+<tr><td>Poshmark</td><td>$2.95 flat under $15, 20% at $15 and up. Payment processing included.</td></tr>
+<tr><td>Depop</td><td>No selling fee for US sellers. Payment processing 3.3% + $0.45 (charged on item, shipping and tax).</td></tr>
+<tr><td>eBay</td><td>13.6% final value fee in most categories (charged on item, shipping and tax) + $0.40 per order over $10, or $0.30 at $10 or less. Some categories differ.</td></tr>
+<tr><td>Mercari</td><td>10% selling fee, no separate payment processing fee on listings created or updated since Jan 2025.</td></tr>
+</table>
+<p class="note">This calculator uses the item price only. Depop and eBay also charge on buyer-paid shipping and tax, so your real fees can be a little higher. Rates change: confirm on each platform before you rely on them. Not affiliated with any marketplace.</p>
+
+<h2>Why the $15 line matters on Poshmark</h2>
+<p>An item sold at $14.99 pays a flat $2.95. At $15.00 the fee jumps to 20%, which is $3.00. So selling a $14 item and a $16 item can leave a very different margin. The calculator above handles that cliff exactly.</p>
+
+<h2>Want this inside your browser?</h2>
+<p>Reseller Listing Studio is a free Chrome side-panel extension with this calculator, a one-click listing writer and a sales tracker. Everything stays on your device.</p>
+<script src="fees.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+for(const [k,p] of Object.entries(Fees.PLATFORMS)){const o=document.createElement('option');o.value=k;o.textContent=p.name;$('platform').appendChild(o);}
+function n(id){const v=parseFloat($(id).value);return Number.isFinite(v)?v:0}
+function render(){try{
+ const pl=$('platform').value,price=n('price'),cost=n('cost'),shipping=n('ship'),t=n('target');
+ const r=Fees.profit(pl,{price,cost,shipping}),be=Fees.breakEvenPrice(pl,{cost,shipping,targetNet:t});
+ $('out').innerHTML='<div class="big">You keep $'+r.net.toFixed(2)+'</div>Fees $'+r.fees.toFixed(2)+' · Margin '+r.margin+'%'+(r.roi!==null?' · Return on cost '+r.roi+'%':'')+'<br>Price needed for $'+t.toFixed(2)+' profit: <b>$'+be.toFixed(2)+'</b>';
+}catch(e){$('out').textContent=e.message}}
+['platform','price','cost','ship','target'].forEach(i=>$(i).addEventListener('input',render));render();
+</script></body></html>
